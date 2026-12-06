@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0">
+<title>词根词缀记忆</title>
+
+<!-- ===== iOS 可安装（Web App）元信息 ===== -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="词根">
+<meta name="theme-color" content="#2f6fed">
+<meta name="format-detection" content="telephone=no">
+
+<!-- ===== iOS 图标：内联 SVG data URI，单文件自包含，钉桌面不出现糊截图 ===== -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232f6fed'/%3E%3Cstop offset='1' stop-color='%230f9d8f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='118' font-family='Georgia,serif' font-size='86' font-weight='700' fill='%23ffffff' text-anchor='middle'%3ERx%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fed'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3ERx%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%E8%AF%8D%E6%A0%B9%E8%AF%8D%E7%BC%80%E8%AE%B0%E5%BF%86%22%2C%22short_name%22%3A%22%E8%AF%8D%E6%A0%B9%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f7fa%22%2C%22theme_color%22%3A%22%232f6fed%22%7D">
+
+<style>
+  :root{
+    --ink:#1f2430; --sub:#5b6472; --line:#e8ecf2;
+    --brand:#2f6fed; --brand-soft:#eef4ff;
+    --root:#0f9d8f; --root-soft:#e6f7f5;
+    --arrow:#f08c1e; --card:#fff; --bg:#f5f7fa;
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC",-apple-system,BlinkMacSystemFont,"Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(72px + var(--safe-b));
+  }
+
+  /* ---------- 页头（适配刘海 / 独立窗口状态栏） ---------- */
+  header.doc{
+    text-align:center;
+    padding:calc(30px + var(--safe-t)) 20px 26px;
+    background:linear-gradient(135deg,#2f6fed 0%,#0f9d8f 100%);
+    color:#fff;
+    border-radius:0 0 22px 22px;
+    box-shadow:0 8px 24px rgba(47,111,237,.22);
+  }
+  header.doc h1{margin:0 0 6px;font-size:24px;letter-spacing:3px;font-weight:700;}
+  header.doc p{margin:0;opacity:.92;font-size:12.5px;letter-spacing:1px;}
+  header.doc .stat{margin-top:12px;font-size:11.5px;opacity:.85;letter-spacing:.5px;}
+
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 0;}
+
+  /* ---------- 工具条 ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:30;
+    background:rgba(245,247,250,.92);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    padding:10px 0 8px; margin-bottom:6px;
+    display:flex; gap:8px; align-items:center;
+  }
+  .search{
+    flex:1; display:flex; align-items:center; gap:6px;
+    background:#fff; border:1px solid var(--line); border-radius:999px;
+    padding:7px 13px; font-size:13px; color:var(--sub);
+  }
+  .search input{
+    border:0; outline:0; flex:1; font-size:14px; color:var(--ink);
+    background:transparent; font-family:inherit; min-width:0;
+  }
+  .btn{
+    border:1px solid var(--line); background:#fff; color:var(--brand);
+    border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:600;
+    font-family:inherit; white-space:nowrap; cursor:pointer; transition:.15s;
+  }
+  .btn:active{transform:scale(.94); background:var(--brand-soft);}
+  .btn.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+
+  /* ---------- 目录（横滑） ---------- */
+  nav.toc{
+    display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px;
+    margin-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+  }
+  nav.toc::-webkit-scrollbar{display:none;}
+  nav.toc a{
+    flex:0 0 auto; padding:6px 14px; border-radius:999px;
+    background:var(--brand-soft); color:var(--brand);
+    text-decoration:none; font-size:13px; font-weight:600;
+  }
+  nav.toc a:active{background:var(--brand); color:#fff;}
+
+  /* ---------- 词根卡片 ---------- */
+  section.root{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    margin-bottom:16px; overflow:hidden; box-shadow:0 2px 10px rgba(31,36,48,.04);
+    scroll-margin-top:64px;
+  }
+  .root-head{
+    padding:16px 16px 13px;
+    background:linear-gradient(90deg,var(--root-soft),#fff 72%);
+    border-bottom:1px solid var(--line);
+  }
+  .root-head h2{
+    margin:0 0 9px; font-size:17px; font-weight:700;
+    display:flex; align-items:baseline; flex-wrap:wrap; gap:7px;
+  }
+  .root-head h2 em{
+    font-style:normal; color:var(--root); background:#fff;
+    border:1px dashed var(--root); border-radius:8px; padding:1px 9px;
+    font-family:"SF Mono",Consolas,Menlo,monospace; font-size:15px;
+  }
+  .root-head h2 .core b{color:var(--arrow);}
+  .meta{margin:0;font-size:12.5px;color:var(--sub);}
+  .meta p{margin:3px 0;}
+  .meta .lab{
+    display:inline-block;background:#fff;border:1px solid var(--line);
+    border-radius:6px;padding:0 6px;font-size:11px;margin-right:5px;color:var(--sub);
+  }
+  .meta code{font-family:"SF Mono",Consolas,monospace;color:var(--root);font-size:12px;}
+  .hook{
+    margin-top:9px;font-size:12.5px;color:#8a5a12;
+    background:#fff7ea;border-left:3px solid var(--arrow);
+    border-radius:0 8px 8px 0;padding:7px 11px;
+  }
+
+  .grp{
+    font-size:11.5px;font-weight:700;color:var(--brand);
+    background:var(--brand-soft);padding:7px 16px;letter-spacing:.5px;
+  }
+  ul.words{list-style:none;margin:0;padding:0;}
+  ul.words li{
+    padding:11px 16px;border-bottom:1px solid #f2f4f8;
+    display:flex;flex-direction:column;gap:3px;cursor:pointer;
+    transition:background .15s;
+  }
+  ul.words li:last-child{border-bottom:0;}
+  ul.words li:active{background:#fafbfe;}
+  ul.words li .w{
+    font-size:15.5px;font-weight:700;color:var(--brand);
+    font-family:"SF Mono",-apple-system,Consolas,monospace;letter-spacing:.2px;
+  }
+  ul.words li .d{font-size:13px;color:var(--sub);line-height:1.65;}
+  .pf{color:#9aa3b0;}
+  .rt{color:var(--root);font-weight:600;}
+  .arw{color:var(--arrow);font-weight:700;padding:0 2px;}
+  .cn{color:var(--ink);}
+
+  /* ---------- 自测模式：遮住释义 ---------- */
+  body.quiz ul.words li .d{
+    filter:blur(5px); transition:filter .18s; user-select:none;
+  }
+  body.quiz ul.words li.reveal .d{filter:none;}
+  body.quiz ul.words li::after{
+    content:"轻点揭晓"; position:absolute; 
+  }
+
+  /* ---------- 底部栏 ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    display:flex;background:rgba(255,255,255,.94);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding-bottom:var(--safe-b);
+  }
+  .tabbar button{
+    flex:1;border:0;background:transparent;font-family:inherit;
+    padding:11px 4px 10px;font-size:11.5px;color:var(--sub);
+    display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+  }
+  .tabbar button i{font-style:normal;font-size:17px;line-height:1;}
+  .tabbar button.on{color:var(--brand);font-weight:700;}
+  .tabbar button:active{opacity:.5;}
+
+  .tip{
+    margin:4px 0 18px;font-size:11.5px;color:var(--sub);
+    text-align:center;line-height:1.6;
+  }
+  .empty{padding:40px 0;text-align:center;color:var(--sub);font-size:13px;}
+  .top{
+    position:fixed;right:14px;bottom:calc(72px + var(--safe-b));z-index:39;
+    width:38px;height:38px;border-radius:50%;background:#fff;
+    border:1px solid var(--line);box-shadow:0 3px 12px rgba(0,0,0,.08);
+    color:var(--brand);font-size:16px;display:none;align-items:center;justify-content:center;
+  }
+  .top.show{display:flex;}
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <h1>词根词缀记忆</h1>
+  <p>TRACT · DORS · QUIR · FER · SED · CEDE · VEN</p>
+  <div class="stat">7 大词根 · 113 条拆解 · 点单词可揭晓/遮住释义</div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <label class="search">
+      <span>🔍</span>
+      <input id="q" type="search" placeholder="搜单词或词根，如 fer / 坐" autocomplete="off">
+    </label>
+    <button class="btn" id="quiz">自测</button>
+  </div>
+
+  <nav class="toc" id="toc">
+    <a href="#tract">tract 拉</a>
+    <a href="#dors">dors 背</a>
+    <a href="#quir">quir 求</a>
+    <a href="#fer">fer 带</a>
+    <a href="#sed">sed 坐</a>
+    <a href="#cede">cede 走</a>
+    <a href="#ven">ven 来</a>
+  </nav>
+
+  <div id="list">
+
+  <!-- ========== tract ========== -->
+  <section class="root" id="tract" data-key="tract 拉 拖 抽">
+    <div class="root-head">
+      <h2><em>tract</em><span class="core">核心记作“<b>拉、拖、抽</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>trahere（拉、拖），过去分词 tractus。</p>
+        <p><span class="lab">变体</span><code>tract</code></p>
+      </div>
+      <div class="hook">🚜 直接联想 <b>tractor</b>（拖拉机）：拖拉机就是“拉东西”的机器。</div>
+    </div>
+    <ul class="words">
+      <li><span class="w">attract</span><span class="d"><span class="pf">at-(向)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">拉向自己 → 吸引</span></span></li>
+      <li><span class="w">distract</span><span class="d"><span class="pf">dis-(分开)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">把注意力拉开 → 分散、分心</span></span></li>
+      <li><span class="w">extract</span><span class="d"><span class="pf">ex-(出)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">拉出来 → 提取、抽出</span></span></li>
+      <li><span class="w">contract</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">拉到一起 → 收缩；签约</span></span></li>
+      <li><span class="w">abstract</span><span class="d"><span class="pf">abs-(离开)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">抽离出去 → 抽象；摘要</span></span></li>
+      <li><span class="w">subtract</span><span class="d"><span class="pf">sub-(下面)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">从下面抽走 → 减去</span></span></li>
+      <li><span class="w">retract</span><span class="d"><span class="pf">re-(回)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">拉回去 → 收回、撤回</span></span></li>
+      <li><span class="w">protract</span><span class="d"><span class="pf">pro-(向前)</span> + <span class="rt">tract(拉)</span> <span class="arw">→</span><span class="cn">向前拉长 → 延长</span></span></li>
+      <li><span class="w">tractor</span><span class="d"><span class="rt">tract(拉)</span> + <span class="pf">-or(物)</span> <span class="arw">→</span><span class="cn">拉东西的机器 → 拖拉机</span></span></li>
+      <li><span class="w">traction</span><span class="d"><span class="rt">tract(拉)</span> + <span class="pf">-ion(名词)</span> <span class="arw">→</span><span class="cn">牵引、牵引力</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== dors ========== -->
+  <section class="root" id="dors" data-key="dors 背 背部 背面">
+    <div class="root-head">
+      <h2><em>dors</em><span class="core">核心记作“<b>背、背部、背面</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>dorsum（背部、背面），常用词根。</p>
+        <p><span class="lab">变体</span><code>dors</code> / <code>dorse</code></p>
+      </div>
+      <div class="hook">🎒 联想 <b>dorsal</b>（背部的）和 <b>dorsum</b>（背、背部），一律理解成“背面、后背”。</div>
+    </div>
+    <ul class="words">
+      <li><span class="w">dorsal</span><span class="d"><span class="rt">dors-(背)</span> + <span class="pf">-al(形容词)</span> <span class="arw">→</span><span class="cn">背部的、背侧的</span></span></li>
+      <li><span class="w">dorsum</span><span class="d"><span class="rt">dors-(背)</span> + <span class="pf">-um(名词)</span> <span class="arw">→</span><span class="cn">背；背部</span></span></li>
+      <li><span class="w">endorse</span><span class="d"><span class="pf">en-(使在……)</span> + <span class="rt">dorse(背面)</span> <span class="arw">→</span><span class="cn">写在背面 → 背书；认可、支持</span></span></li>
+      <li><span class="w">endorsement</span><span class="d"><span class="rt">endorse</span> + <span class="pf">-ment(名词)</span> <span class="arw">→</span><span class="cn">背书；认可</span></span></li>
+      <li><span class="w">endorser / endorsee</span><span class="d"><span class="rt">endorse</span> + <span class="pf">-er / -ee</span> <span class="arw">→</span><span class="cn">背书人 / 被背书人</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== quir ========== -->
+  <section class="root" id="quir" data-key="quir quire quer quest quisit 求 问 取">
+    <div class="root-head">
+      <h2><em>quir(e) / quest / quer / quisit</em><span class="core">核心记作“<b>求</b>（寻求、询问、获取、要求）”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>quaerere（寻求、询问、获取）。</p>
+        <p><span class="lab">变体</span><code>quir-</code> <code>quire-</code> <code>quer-</code> <code>quest-</code> <code>quisit-</code></p>
+      </div>
+      <div class="hook">🧭 记忆口诀：<b>向内“问”，向外“求”</b>——inquire 往里问，acquire 往外求。</div>
+    </div>
+    <div class="grp">quir- / quire- 向内问 · 向外求</div>
+    <ul class="words">
+      <li><span class="w">inquire</span><span class="d"><span class="pf">in-(向内)</span> + <span class="rt">quire(求/问)</span> <span class="arw">→</span><span class="cn">向内求 → 询问；调查</span></span></li>
+      <li><span class="w">enquire</span><span class="d"><span class="pf">en-(=in- 变体，向内)</span> + <span class="rt">quire(求/问)</span> <span class="arw">→</span><span class="cn">询问；调查</span></span></li>
+      <li><span class="w">inquiry</span><span class="d"><span class="pf">in-(向内)</span> + <span class="rt">quir(求/问)</span> + <span class="pf">-y(名词)</span> <span class="arw">→</span><span class="cn">询问；调查</span></span></li>
+      <li><span class="w">acquire</span><span class="d"><span class="pf">ac-(=ad-，朝向)</span> + <span class="rt">quire(求/取)</span> <span class="arw">→</span><span class="cn">朝目标求取 → 获得；取得</span></span></li>
+      <li><span class="w">require</span><span class="d"><span class="pf">re-(再/回/加强)</span> + <span class="rt">quire(求/要求)</span> <span class="arw">→</span><span class="cn">反复求 → 需要；要求</span></span></li>
+    </ul>
+    <div class="grp">quisit- 求取的结果</div>
+    <ul class="words">
+      <li><span class="w">acquisition</span><span class="d"><span class="pf">ac-(朝向)</span> + <span class="rt">quisit(求取)</span> + <span class="pf">-ion(名词)</span> <span class="arw">→</span><span class="cn">获得；收购</span></span></li>
+      <li><span class="w">requisition</span><span class="d"><span class="pf">re-(再/回)</span> + <span class="rt">quisit(求/要求)</span> + <span class="pf">-ion</span> <span class="arw">→</span><span class="cn">要求；征用</span></span></li>
+      <li><span class="w">prerequisite</span><span class="d"><span class="pf">pre-(预先)</span> + <span class="rt">requisite(要求)</span> <span class="arw">→</span><span class="cn">预先要求 → 前提条件</span></span></li>
+      <li><span class="w">inquisition</span><span class="d"><span class="pf">in-(向内)</span> + <span class="rt">quisit(问/查)</span> + <span class="pf">-ion</span> <span class="arw">→</span><span class="cn">调查；审讯</span></span></li>
+      <li><span class="w">inquisitive</span><span class="d"><span class="pf">in-</span> + <span class="rt">quisit(问/查)</span> + <span class="pf">-ive(形容词)</span> <span class="arw">→</span><span class="cn">爱问的；好奇的</span></span></li>
+      <li><span class="w">requisite</span><span class="d"><span class="pf">re-(再/回/加强)</span> + <span class="rt">quisit(求得)</span> + <span class="pf">-e</span> <span class="arw">→</span><span class="cn">被要求之物 → 必需品；必需的</span></span></li>
+      <li><span class="w">exquisite</span><span class="d"><span class="pf">ex-(出)</span> + <span class="rt">quisit(求)</span> + <span class="pf">-e</span> <span class="arw">→</span><span class="cn">求出来的 → 精美的；精致的</span></span></li>
+      <li><span class="w">perquisite</span><span class="d"><span class="pf">per-(彻底/额外)</span> + <span class="rt">quisit(求得)</span> <span class="arw">→</span><span class="cn">额外求得之物 → 额外待遇</span></span></li>
+    </ul>
+    <div class="grp">quer- / quest- 问与寻</div>
+    <ul class="words">
+      <li><span class="w">query</span><span class="d"><span class="rt">quer(问/求)</span> + <span class="pf">-y(名词)</span> <span class="arw">→</span><span class="cn">询问；疑问</span></span></li>
+      <li><span class="w">conquer</span><span class="d"><span class="pf">con-(完全/加强)</span> + <span class="rt">quer(求取)</span> <span class="arw">→</span><span class="cn">彻底求取 → 征服</span></span></li>
+      <li><span class="w">quest</span><span class="d"><span class="rt">quest(寻求)</span> <span class="arw">→</span><span class="cn">探寻；追求</span></span></li>
+      <li><span class="w">question</span><span class="d"><span class="rt">quest(问/求)</span> + <span class="pf">-ion(名词)</span> <span class="arw">→</span><span class="cn">问题；询问</span></span></li>
+      <li><span class="w">request</span><span class="d"><span class="pf">re-(再/回)</span> + <span class="rt">quest(求)</span> <span class="arw">→</span><span class="cn">再次求 → 请求</span></span></li>
+      <li><span class="w">conquest</span><span class="d"><span class="pf">con-(完全/加强)</span> + <span class="rt">quest(求取)</span> <span class="arw">→</span><span class="cn">征服；战利品</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== fer ========== -->
+  <section class="root" id="fer" data-key="fer lat 带 拿 运 承载 承受 产生">
+    <div class="root-head">
+      <h2><em>fer</em><span class="core">核心记作“<b>带、拿、运、承载；承受；产生</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>ferre（带、拿、运、承载、承受、产生）；法语 faire（做）。</p>
+        <p><span class="lab">变体</span><code>fer-</code> <code>-fer</code> <code>-ferous</code>；不规则分词词干 <code>lat-</code>（translate / relate / collate）</p>
+      </div>
+      <div class="hook">🛠 记忆：<b>做工，看往哪做工</b>——方向全靠前缀定。transfer 带过去，offer 拿到面前。</div>
+    </div>
+    <div class="grp">-fer 基本动词：方向看前缀</div>
+    <ul class="words">
+      <li><span class="w">transfer</span><span class="d"><span class="pf">trans-(横过/转)</span> + <span class="rt">fer(带/运)</span> <span class="arw">→</span><span class="cn">带过去 → 转移；调动</span></span></li>
+      <li><span class="w">offer</span><span class="d"><span class="pf">ob-/of-(朝向)</span> + <span class="rt">fer(拿/带)</span> <span class="arw">→</span><span class="cn">拿到面前 → 提供；提议</span></span></li>
+      <li><span class="w">prefer</span><span class="d"><span class="pf">pre-(在前/优先)</span> + <span class="rt">fer(拿/放)</span> <span class="arw">→</span><span class="cn">放在前面 → 更喜欢；偏爱</span></span></li>
+      <li><span class="w">refer</span><span class="d"><span class="pf">re-(回/向后)</span> + <span class="rt">fer(带/送)</span> <span class="arw">→</span><span class="cn">带回、指向 → 提及；参考；转诊</span></span></li>
+      <li><span class="w">confer</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">fer(带/给)</span> <span class="arw">→</span><span class="cn">带到一起 → 协商；授予</span></span></li>
+      <li><span class="w">defer</span><span class="d"><span class="pf">de-(向下/离开)</span> + <span class="rt">fer(带/拿)</span> <span class="arw">→</span><span class="cn">拿开/压下 → 推迟；服从</span></span></li>
+      <li><span class="w">differ</span><span class="d"><span class="pf">dif-(=dis-，分开)</span> + <span class="rt">fer(带/拿)</span> <span class="arw">→</span><span class="cn">分开拿 → 不同；相异</span></span></li>
+      <li><span class="w">infer</span><span class="d"><span class="pf">in-(向内/进入)</span> + <span class="rt">fer(带)</span> <span class="arw">→</span><span class="cn">把意义带入 → 推断</span></span></li>
+      <li><span class="w">suffer</span><span class="d"><span class="pf">suf-(=sub-，在下)</span> + <span class="rt">fer(承受)</span> <span class="arw">→</span><span class="cn">在下面承受 → 遭受；忍受</span></span></li>
+      <li><span class="w">proffer</span><span class="d"><span class="pf">pro-(向前)</span> + <span class="rt">fer(拿/给)</span> <span class="arw">→</span><span class="cn">向前拿出 → 主动提供</span></span></li>
+      <li><span class="w">circumference</span><span class="d"><span class="pf">circum-(环绕)</span> + <span class="rt">fer(带)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">环绕带一圈 → 圆周</span></span></li>
+      <li><span class="w">fertile</span><span class="d"><span class="rt">fer(产生/承载)</span> + <span class="pf">-tile(形容词)</span> <span class="arw">→</span><span class="cn">能产生/承载的 → 肥沃的；能生育的</span></span></li>
+    </ul>
+    <div class="grp">-ence 名词家族</div>
+    <ul class="words">
+      <li><span class="w">reference</span><span class="d"><span class="pf">re-(回)</span> + <span class="rt">fer(带/指)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">带回信息 → 参考；提及</span></span></li>
+      <li><span class="w">conference</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">fer(带/谈)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">带到一起 → 会议；协商</span></span></li>
+      <li><span class="w">preference</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">fer(放/拿)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">放在前面 → 偏爱</span></span></li>
+      <li><span class="w">difference</span><span class="d"><span class="pf">dif-(分开)</span> + <span class="rt">fer(带/拿)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">分开 → 差异</span></span></li>
+      <li><span class="w">inference</span><span class="d"><span class="pf">in-(向内)</span> + <span class="rt">fer(带)</span> + <span class="pf">-ence(名词)</span> <span class="arw">→</span><span class="cn">带入意义 → 推断</span></span></li>
+    </ul>
+    <div class="grp">-ferous 专业词：带来 / 含有</div>
+    <ul class="words">
+      <li><span class="w">pestiferous</span><span class="d"><span class="pf">pesti-(瘟疫)</span> + <span class="rt">fer(带来)</span> + <span class="pf">-ous(形容词·强调过度)</span> <span class="arw">→</span><span class="cn">带来瘟疫的</span></span></li>
+      <li><span class="w">somniferous</span><span class="d"><span class="pf">somni-(睡)</span> + <span class="rt">fer(带来)</span> + <span class="pf">-ous</span> <span class="arw">→</span><span class="cn">带来睡眠的 → 催眠的</span></span></li>
+      <li><span class="w">odoriferous</span><span class="d"><span class="pf">odor(气味)</span> + <span class="rt">fer(带有/带来)</span> + <span class="pf">-ous</span> <span class="arw">→</span><span class="cn">散发气味的</span></span></li>
+      <li><span class="w">conifer</span><span class="d"><span class="pf">coni-(球果)</span> + <span class="rt">fer(带/产)</span> <span class="arw">→</span><span class="cn">带球果的 → 针叶树</span></span></li>
+      <li><span class="w">cruciferous</span><span class="d"><span class="pf">cruc-(十字)</span> + <span class="rt">fer(带有)</span> + <span class="pf">-ous</span> <span class="arw">→</span><span class="cn">带十字的 → 十字花科的</span></span></li>
+      <li><span class="w">aquifer</span><span class="d"><span class="pf">aqui-(水)</span> + <span class="rt">fer(带/含)</span> <span class="arw">→</span><span class="cn">含水层</span></span></li>
+      <li><span class="w">carboniferous</span><span class="d"><span class="pf">carbon(碳/煤)</span> + <span class="rt">fer(含有/产生)</span> + <span class="pf">-ous</span> <span class="arw">→</span><span class="cn">含煤的 → 石炭纪的</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== sed ========== -->
+  <section class="root" id="sed" data-key="sed sess sid 坐 定居 沉降">
+    <div class="root-head">
+      <h2><em>sed</em><span class="core">核心记作“<b>坐；安坐、定居；沉降</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>sedere（坐），过去分词 sessus；另有 sedare（使安定、使平静）同出“坐/安坐”这条线。</p>
+        <p><span class="lab">变体</span><code>sed-</code> <code>sess-</code> <code>sid-</code></p>
+      </div>
+      <div class="hook">🪑 <b>向下坐稳，趋于稳定</b>。前缀决定“怎么坐”——sess- 是动作过程，sid- 是坐在哪儿，sed- 留给沉淀与镇静。</div>
+    </div>
+    <div class="grp">sed- 具象沉淀 / 抽象镇静</div>
+    <ul class="words">
+      <li><span class="w">sedentary</span><span class="d"><span class="rt">sed(坐)</span> + <span class="pf">-ent(=-ant 现在分词)</span> + <span class="pf">-ary(形容词)</span> <span class="arw">→</span><span class="cn">坐着的 → 久坐的；定居的</span></span></li>
+      <li><span class="w">sediment</span><span class="d"><span class="rt">sed(坐/沉降)</span> + <span class="pf">-i- + -ment(名词·结果)</span> <span class="arw">→</span><span class="cn">沉下来的东西 → 沉积物</span></span></li>
+      <li><span class="w">sedimentary</span><span class="d"><span class="rt">sediment(沉积物)</span> + <span class="pf">-ary(形容词)</span> <span class="arw">→</span><span class="cn">沉积的；沉积岩的</span></span></li>
+      <li><span class="w">sedate</span><span class="d"><span class="rt">sed(安坐/使静)</span> + <span class="pf">-ate(多词性)</span> <span class="arw">→</span><span class="cn">使安定 → 镇静的；给镇静剂</span></span></li>
+      <li><span class="w">sedative</span><span class="d"><span class="rt">sed(安/静)</span> + <span class="pf">-ative(形容词)</span> <span class="arw">→</span><span class="cn">使安定的 → 镇静的；镇静剂</span></span></li>
+      <li><span class="w">supersede</span><span class="d"><span class="pf">super-(在上)</span> + <span class="rt">sed(坐)</span> <span class="arw">→</span><span class="cn">坐在上面 → 取代；废止</span></span></li>
+    </ul>
+    <div class="grp">sess- 坐下开会 · 坐在旁边</div>
+    <ul class="words">
+      <li><span class="w">session</span><span class="d"><span class="rt">sess(坐)</span> + <span class="pf">-ion(名词·过程)</span> <span class="arw">→</span><span class="cn">坐下开会 → 会议；一段时间</span></span></li>
+      <li><span class="w">assess</span><span class="d"><span class="pf">as-(=ad-，向/旁)</span> + <span class="rt">sess(坐)</span> <span class="arw">→</span><span class="cn">坐在旁边评判 → 评估</span></span></li>
+      <li><span class="w">possess</span><span class="d"><span class="pf">pos-(掌有/能力)</span> + <span class="rt">sess(坐)</span> <span class="arw">→</span><span class="cn">坐着掌有 → 拥有</span></span></li>
+      <li><span class="w">obsess</span><span class="d"><span class="pf">ob-(对着/在上)</span> + <span class="rt">sess(坐)</span> <span class="arw">→</span><span class="cn">坐在面前不走 → 困扰；着迷</span></span></li>
+    </ul>
+    <div class="grp">sid- 坐在哪儿</div>
+    <ul class="words">
+      <li><span class="w">reside</span><span class="d"><span class="pf">re-(回/在后)</span> + <span class="rt">sid(坐)</span> <span class="arw">→</span><span class="cn">坐在后面/留下 → 居住</span></span></li>
+      <li><span class="w">resident</span><span class="d"><span class="pf">re-(在后)</span> + <span class="rt">sid(坐)</span> + <span class="pf">-ent(人)</span> <span class="arw">→</span><span class="cn">留下坐住的人 → 居民</span></span></li>
+      <li><span class="w">president</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">sid(坐)</span> + <span class="pf">-ent(人)</span> <span class="arw">→</span><span class="cn">坐在前面领导的人 → 总统；主席</span></span></li>
+      <li><span class="w">preside</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">sid(坐)</span> <span class="arw">→</span><span class="cn">坐在前面领导 → 主持</span></span></li>
+      <li><span class="w">subside</span><span class="d"><span class="pf">sub-(下)</span> + <span class="rt">sid(坐)</span> <span class="arw">→</span><span class="cn">坐下/下沉 → 沉降；平息</span></span></li>
+      <li><span class="w">insidious</span><span class="d"><span class="pf">in-(内)</span> + <span class="rt">sid(坐)</span> + <span class="pf">-ious(形容词·强调过度)</span> <span class="arw">→</span><span class="cn">坐在里面埋伏 → 阴险的</span></span></li>
+      <li><span class="w">dissident</span><span class="d"><span class="pf">dis-(分开)</span> + <span class="rt">sid(坐)</span> + <span class="pf">-ent(人)</span> <span class="arw">→</span><span class="cn">分开坐的人 → 异见者</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== cede ========== -->
+  <section class="root" id="cede" data-key="cede ceed cess 走 退让 让出 屈服">
+    <div class="root-head">
+      <h2><em>cede</em><span class="core">核心记作“<b>走；退让、让出、屈服</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>cedere（走(出)、退、让），过去分词 cessus；cede 本身也可作独立动词 = 割让；放弃（权利、领土）。</p>
+        <p><span class="lab">变体</span><code>ced-</code> <code>ceed-</code> <code>cess-</code></p>
+      </div>
+      <div class="hook">🚶 <b>线性地运动，前进或后退</b>：-cede 管让步，-ceed / -cess 管走、前进。</div>
+    </div>
+    <div class="grp">-cede 让步、退让</div>
+    <ul class="words">
+      <li><span class="w">cede</span><span class="d"><span class="rt">ced(让出)</span> <span class="arw">→</span><span class="cn">让出去 → 割让；放弃</span></span></li>
+      <li><span class="w">recede</span><span class="d"><span class="pf">re-(向后)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">向后走 → 后退；减弱</span></span></li>
+      <li><span class="w">concede</span><span class="d"><span class="pf">con-(完全/让出)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">完全让出 → 让步；承认</span></span></li>
+      <li><span class="w">accede</span><span class="d"><span class="pf">ac-(=ad-，向)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">走向 → 同意；就任</span></span></li>
+      <li><span class="w">intercede</span><span class="d"><span class="pf">inter-(在……之间)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">走在中间 → 调解；求情</span></span></li>
+      <li><span class="w">secede</span><span class="d"><span class="pf">se-(分开)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">分开走 → 退出；脱离</span></span></li>
+      <li><span class="w">precede</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">ced(让)</span> <span class="arw">→</span><span class="cn">走在前面 → 先于</span></span></li>
+      <li><span class="w">precedent</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">ced(让)</span> + <span class="pf">-ent</span> <span class="arw">→</span><span class="cn">走在前的 → 先例</span></span></li>
+      <li><span class="w">unprecedented</span><span class="d"><span class="pf">un-(不) + pre-(前) + ced(让) + -ent + -ed</span> <span class="arw">→</span><span class="cn">没走在前的 → 前所未有的</span></span></li>
+    </ul>
+    <div class="grp">-ceed 向前走（仅三个常用词）</div>
+    <ul class="words">
+      <li><span class="w">proceed</span><span class="d"><span class="pf">pro-(向前)</span> + <span class="rt">ceed(走)</span> <span class="arw">→</span><span class="cn">向前走 → 前进；继续进行</span></span></li>
+      <li><span class="w">exceed</span><span class="d"><span class="pf">ex-(出/越过)</span> + <span class="rt">ceed(走)</span> <span class="arw">→</span><span class="cn">走出界限 → 超过</span></span></li>
+      <li><span class="w">succeed</span><span class="d"><span class="pf">suc-(=sub-，在后)</span> + <span class="rt">ceed(走)</span> <span class="arw">→</span><span class="cn">跟在后面 → 接替；进而成功</span></span></li>
+    </ul>
+    <div class="grp">⬇ 派生词常换成 cess：proceed→process / exceed→excess / succeed→success</div>
+    <ul class="words">
+      <li><span class="w">access</span><span class="d"><span class="pf">ac-(=ad-，向)</span> + <span class="rt">cess(走)</span> <span class="arw">→</span><span class="cn">走向 → 接近；通道</span></span></li>
+      <li><span class="w">recess</span><span class="d"><span class="pf">re-(向后)</span> + <span class="rt">cess(走)</span> <span class="arw">→</span><span class="cn">向后走 → 休息；凹处</span></span></li>
+      <li><span class="w">process</span><span class="d"><span class="pf">pro-(向前)</span> + <span class="rt">cess(走)</span> <span class="arw">→</span><span class="cn">向前走 → 过程；处理</span></span></li>
+      <li><span class="w">excess</span><span class="d"><span class="pf">ex-(出)</span> + <span class="rt">cess(走)</span> <span class="arw">→</span><span class="cn">走出去 → 过量；过度</span></span></li>
+      <li><span class="w">succession</span><span class="d"><span class="pf">suc-(在后)</span> + <span class="rt">cess(走)</span> + <span class="pf">-ion(名词)</span> <span class="arw">→</span><span class="cn">跟在后面 → 连续；继承</span></span></li>
+      <li><span class="w">incessant</span><span class="d"><span class="pf">in-(不) + cess(走/停)</span> + <span class="pf">-ant</span> <span class="arw">→</span><span class="cn">不停走 → 不断的</span></span></li>
+      <li><span class="w">cessation</span><span class="d"><span class="rt">cess(走/停)</span> + <span class="pf">-ation(名词)</span> <span class="arw">→</span><span class="cn">走到停止 → 停止</span></span></li>
+    </ul>
+  </section>
+
+  <!-- ========== ven ========== -->
+  <section class="root" id="ven" data-key="ven vent 来 到来">
+    <div class="root-head">
+      <h2><em>ven</em><span class="core">核心记作“<b>来；到来</b>”</span></h2>
+      <div class="meta">
+        <p><span class="lab">拉丁源</span>venire（来），过去分词 ventus；法语 venir（来）。</p>
+        <p><span class="lab">变体</span><code>ven-</code> <code>vent-</code></p>
+      </div>
+      <div class="hook">🚪 核心画面就是<b>“出现、来到”</b>。prevent 是<b>先来一步</b>把事挡住，event 是<b>出来</b>了的事，convention 是<b>一起来</b>形成的惯例。</div>
+    </div>
+    <div class="grp">ven- 来</div>
+    <ul class="words">
+      <li><span class="w">intervene</span><span class="d"><span class="pf">inter-(之间)</span> + <span class="rt">ven(来)</span> <span class="arw">→</span><span class="cn">来到中间 → 介入；干预</span></span></li>
+      <li><span class="w">intervention</span><span class="d"><span class="pf">inter-(之间)</span> + <span class="rt">ven(来)</span> + <span class="pf">-tion(名词)</span> <span class="arw">→</span><span class="cn">来到中间 → 干预；介入</span></span></li>
+      <li><span class="w">convene</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">ven(来)</span> <span class="arw">→</span><span class="cn">来到一起 → 召集；集合</span></span></li>
+      <li><span class="w">convenient</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">ven(来)</span> + <span class="pf">-ient(现在分词)</span> <span class="arw">→</span><span class="cn">来到一起/合得来 → 方便的</span></span></li>
+      <li><span class="w">covenant</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">ven(来)</span> + <span class="pf">-ant</span> <span class="arw">→</span><span class="cn">来到一起约定 → 契约；盟约</span></span></li>
+      <li><span class="w">contravene</span><span class="d"><span class="pf">contra-(反对)</span> + <span class="rt">ven(来)</span> <span class="arw">→</span><span class="cn">逆着来 → 违反；抵触</span></span></li>
+      <li><span class="w">revenue</span><span class="d"><span class="pf">re-(回)</span> + <span class="rt">ven(来)</span> + <span class="pf">-ue</span> <span class="arw">→</span><span class="cn">回来 → 收入；税收</span></span></li>
+      <li><span class="w">avenue</span><span class="d"><span class="pf">a-(=ad-，向)</span> + <span class="rt">ven(来)</span> + <span class="pf">-ue</span> <span class="arw">→</span><span class="cn">来路 → 大道；途径</span></span></li>
+      <li><span class="w">provenance</span><span class="d"><span class="pf">pro-(向前/出)</span> + <span class="rt">ven(来)</span> + <span class="pf">-ance(抽象名词)</span> <span class="arw">→</span><span class="cn">从某处出来 → 来源；出处</span></span></li>
+      <li><span class="w">souvenir</span><span class="d"><span class="pf">sub-(从……来/来到心中)</span> + <span class="rt">ven(来)</span> <span class="arw">→</span><span class="cn">来到心中 → 纪念品；回忆</span></span></li>
+    </ul>
+    <div class="grp">vent- 来到 / 出来</div>
+    <ul class="words">
+      <li><span class="w">prevent</span><span class="d"><span class="pf">pre-(在前)</span> + <span class="rt">vent(来)</span> <span class="arw">→</span><span class="cn">先来一步 → 预防；阻止</span></span></li>
+      <li><span class="w">invent</span><span class="d"><span class="pf">in-(进入/在……上)</span> + <span class="rt">vent(来)</span> <span class="arw">→</span><span class="cn">来到心中/碰上 → 发明；创造</span></span></li>
+      <li><span class="w">convention</span><span class="d"><span class="pf">con-(一起)</span> + <span class="rt">vent(来)</span> + <span class="pf">-ion(名词)</span> <span class="arw">→</span><span class="cn">来到一起 → 大会；惯例；公约</span></span></li>
+      <li><span class="w">event</span><span class="d"><span class="pf">e-(=ex-，出)</span> + <span class="rt">vent(来)</span> <span class="arw">→</span><span class="cn">出来 → 发生；事件</span></span></li>
+      <li><span class="w">advent</span><span class="d"><span class="pf">ad-(向)</span> + <span class="rt">vent(来)</span> <span class="arw">→</span><span class="cn">向这里来 → 到来；出现</span></span></li>
+      <li><span class="w">circumvent</span><span class="d"><span class="pf">circum-(环绕)</span> + <span class="rt">vent(来)</span> <span class="arw">→</span><span class="cn">绕过来 → 绕过；规避</span></span></li>
+      <li><span class="w">adventure</span><span class="d"><span class="pf">ad-(向)</span> + <span class="rt">vent(来)</span> + <span class="pf">-ure(名词)</span> <span class="arw">→</span><span class="cn">来到身上的事 → 冒险；奇遇</span></span></li>
+      <li><span class="w">eventual</span><span class="d"><span class="pf">e-(出)</span> + <span class="rt">vent(来)</span> + <span class="pf">-ual(形容词)</span> <span class="arw">→</span><span class="cn">最终出来的 → 最终的</span></span></li>
+      <li><span class="w">preventive</span><span class="d"><span class="pf">pre-(前)</span> + <span class="rt">vent(来)</span> + <span class="pf">-ive(形容词)</span> <span class="arw">→</span><span class="cn">提前来防的 → 预防的</span></span></li>
+    </ul>
+  </section>
+
+  </div>
+
+  <p class="tip">💡 打开「自测」后释义会糊掉，点一下单词揭晓 · 顶部搜索可跨词根找词<br>加到主屏幕后全屏启动，无地址栏</p>
+</div>
+
+<button class="top" id="top" aria-label="回到顶部">↑</button>
+
+<div class="tabbar">
+  <button data-go="top" class="on"><i>🏠</i>全部</button>
+  <button data-go="quiz"><i>🙈</i>自测</button>
+  <button data-go="toc"><i>📚</i>词根</button>
+  <button data-go="up"><i>↑</i>顶部</button>
+</div>
+
+<script>
+(function(){
+  var body=document.body, list=document.getElementById('list');
+  var q=document.getElementById('q'), quizBtn=document.getElementById('quiz');
+  var topBtn=document.getElementById('top');
+
+  /* 自测模式：点条目揭晓 */
+  quizBtn.addEventListener('click',function(){
+    body.classList.toggle('quiz');
+    quizBtn.classList.toggle('on',body.classList.contains('quiz'));
+    if(!body.classList.contains('quiz')){
+      [].forEach.call(document.querySelectorAll('li.reveal'),function(li){li.classList.remove('reveal');});
+    }
+  });
+  list.addEventListener('click',function(e){
+    var li=e.target.closest('li');
+    if(li && body.classList.contains('quiz')) li.classList.toggle('reveal');
+  });
+
+  /* 搜索：跨词根过滤 */
+  q.addEventListener('input',function(){
+    var k=q.value.trim().toLowerCase();
+    var total=0;
+    [].forEach.call(document.querySelectorAll('section.root'),function(sec){
+      var hit = !k || (sec.dataset.key+' '+sec.textContent).toLowerCase().indexOf(k)>-1;
+      var n=0;
+      [].forEach.call(sec.querySelectorAll('ul.words li'),function(li){
+        var ok = !k || (li.querySelector('.w').textContent+' '+li.querySelector('.d').textContent).toLowerCase().indexOf(k)>-1;
+        li.style.display = ok?'':'none';
+        if(ok) n++;
+      });
+      [].forEach.call(sec.querySelectorAll('.grp'),function(g){
+        g.style.display = k?'none':'';
+      });
+      sec.style.display = (k && n===0)?'none':'';
+      total+=n;
+    });
+    document.getElementById('list').querySelector('.empty') && document.getElementById('list').querySelector('.empty').remove();
+    if(k && total===0){
+      var d=document.createElement('div');
+      d.className='empty'; d.textContent='没找到「'+q.value+'」这个词，换个词根试试';
+      document.getElementById('list').appendChild(d);
+    }
+  });
+
+  /* 底部 tabbar */
+  [].forEach.call(document.querySelectorAll('.tabbar button'),function(b){
+    b.addEventListener('click',function(){
+      var g=b.dataset.go;
+      if(g==='quiz'){ quizBtn.click(); }
+      else if(g==='toc'){ location.hash=''; document.getElementById('toc').scrollIntoView({behavior:'smooth'}); }
+      else if(g==='up'){ window.scrollTo({top:0,behavior:'smooth'}); }
+      else { window.scrollTo({top:0,behavior:'smooth'}); }
+      [].forEach.call(document.querySelectorAll('.tabbar button'),function(x){x.classList.toggle('on',x===b);});
+    });
+  });
+
+  /* 回到顶部按钮 */
+  window.addEventListener('scroll',function(){
+    topBtn.classList.toggle('show', window.scrollY>400);
+  },{passive:true});
+  topBtn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  /* 独立窗口（从主屏图标打开）时，拦住目录跳转的系统感，保持 intra-app 体验 */
+  if(window.navigator.standalone){
+    document.documentElement.classList.add('standalone');
+  }
+})();
+</script>
+</body>
+</html>
